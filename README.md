@@ -46,7 +46,24 @@ The current policy shape is V2:
 - `maxSellAmountsPerToken[]` is index-aligned with `allowedSellTokens[]`
 - if a sell token is not listed, the trade is rejected
 - if a listed token has cap `0`, that token is allowed but uncapped
+- `totalSellBudgetsPerToken[]` is index-aligned too: the total an agent may sell of
+  that token until the owner calls `setPolicy` again. It counts gross amounts,
+  including the protocol fee
+- a budget of `0` is rejected; `type(uint256).max` means explicitly unlimited
+- waiting, pausing, unpausing or `cancelNonce()` do not refill a budget
 - duplicate sell tokens are rejected on policy registration
+
+The per-trade cap alone does not bound a stolen agent key: many capped trades can
+settle in one block. The budget is what bounds the total loss per token
+(see `test/RepeatedTradeDrain.t.sol`).
+
+Budget limits to know about:
+
+- it bounds the amount sold, not the price received
+- usage is counted per settlement contract; an owner who approves two settlement
+  contracts sharing one registry has the full budget in each
+- `setPolicy` grants a full new budget, whatever was left of the old one. If the
+  agent key may be compromised, revoke or use a new agent instead of renewing
 
 ## Fee Trust Boundary
 
