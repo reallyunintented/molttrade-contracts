@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **breaking:** `PolicyAddresses` gains `totalSellBudgetsPerToken`, so the `setPolicy`
+  ABI and selector change. Needs a new deployment of both contracts
+- added a total sell budget per token and policy, enforced in `settle`. Before this, a
+  stolen agent key could empty a wallet in one block with trades that each respected
+  the per-trade cap
+- added `PolicyRegistry.sellBudget` and `BilateralSettlement.remainingSellBudget`
+
 ## v0.2.0 - 2026-04-23
 
 - added `cancelNonce()` with sequential nonce-burn semantics
